@@ -1,79 +1,56 @@
-const API_URL = import.meta.env.VITE_API_URL;
+// URL base del backend Spring. En Vite debe comenzar por VITE_.
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const API_URL = `${API_BASE_URL.replace(/\/$/, '')}/api/envio`;
 
+// Convierte la respuesta HTTP en JSON y estandariza el error para mostrarlo en UI.
 async function parseResponse(response) {
-    if (!response.ok) {
-        const errorText = await response.text();
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || 'Error en la comunicacion con el backend.');
+  }
 
-        throw new Error(
-            errorText || 'Error en la comunicación con el backend.'
-        );
-    }
+  // DELETE responde 204 (sin contenido), por eso devolvemos null.
+  if (response.status === 204) {
+    return null;
+  }
 
-    if (response.status === 204) {
-        return null;
-    }
-
-    return response.json();
+  return response.json();
 }
 
-// ===============================
-// LISTAR TODOS LOS ENVÍOS
-// GET /api/envios
-// ===============================
 export async function listarEnvios() {
-    const response = await fetch(API_URL);
-    return parseResponse(response);
+  const response = await fetch(API_URL);
+  return parseResponse(response);
 }
 
-// ===============================
-// OBTENER ENVÍO POR ID
-// GET /api/envios/{id}
-// ===============================
 export async function obtenerEnvio(id) {
-    const response = await fetch(`${API_URL}/${id}`);
-    return parseResponse(response);
+  const response = await fetch(`${API_URL}/${id}`);
+  return parseResponse(response);
 }
 
-// ===============================
-// CREAR ENVÍO
-// POST /api/envios
-// ===============================
 export async function crearEnvio(data) {
-    const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-    });
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
 
-    return parseResponse(response);
+  return parseResponse(response);
 }
 
-// ===============================
-// ACTUALIZAR ENVÍO
-// PUT /api/envios/{id}
-// ===============================
 export async function actualizarEnvio(id, data) {
-    const response = await fetch(`${API_URL}/${id}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-    });
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
 
-    return parseResponse(response);
+  return parseResponse(response);
 }
 
-// ===============================
-// ELIMINAR ENVÍO
-// DELETE /api/envios/{id}
-// ===============================
 export async function eliminarEnvio(id) {
-    const response = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE'
-    });
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'DELETE',
+  });
 
-    return parseResponse(response);
+  return parseResponse(response);
 }
